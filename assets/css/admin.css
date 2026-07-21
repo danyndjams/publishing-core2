@@ -1,0 +1,89 @@
+/* assets/css/admin.css */
+
+/* Admin styles for RAPHA Publishing */
+
+.rapha-admin-wrap {
+    max-width: 1200px;
+}
+
+/* Stats cards */
+.stats-grid .stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stats-grid .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Form styling */
+.form-table th {
+    width: 180px;
+}
+
+.form-table td {
+    padding: 15px 10px;
+}
+
+.form-table input[type="text"],
+.form-table input[type="email"],
+.form-table input[type="number"],
+.form-table select,
+.form-table textarea {
+    width: 100%;
+    max-width: 500px;
+}
+
+.form-table input.regular-text {
+    width: 100%;
+    max-width: 400px;
+}
+
+.form-table input.small-text {
+    width: 100px;
+}
+
+/* Action buttons */
+.page-title-action {
+    margin-left: 10px;
+}
+
+/* Status badges */
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Table improvements */
+.wp-list-table .row-actions {
+    visibility: visible;
+}
+
+.wp-list-table .row-actions .delete {
+    color: #d63638;
+}
+
+/* Responsive */
+@media (max-width: 782px) {
+    .form-table th {
+        width: auto;
+        display: block;
+        padding: 10px 0 5px;
+    }
+    
+    .form-table td {
+        display: block;
+        padding: 5px 0 15px;
+    }
+    
+    .form-table input[type="text"],
+    .form-table input[type="email"],
+    .form-table input[type="number"],
+    .form-table select,
+    .form-table textarea {
+        max-width: 100%;
+    }
+}

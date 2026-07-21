@@ -1,0 +1,112 @@
+// src/Infrastructure/Commerce/WooCommerce/Services/WooCommerceProductMapper.php
+
+namespace RaphaPublishing\Infrastructure\Commerce\WooCommerce\Services;
+
+use RaphaPublishing\Domain\Books\Entity\Book;
+use RaphaPublishing\Domain\Commerce\Entity\CommerceProduct;
+
+class WooCommerceProductMapper
+{
+    /**
+     * Mappe un livre vers les données WooCommerce
+     */
+    public function mapBookToWooCommerceData(Book $book): array
+    {
+        return [
+            'name' => $book->getTitle(),
+            'description' => $book->getDescription() ?? '',
+            'short_description' => $this->getShortDescription($book),
+            'sku' => (string)$book->getIsbn(),
+            'regular_price' => (string)$book->getPrice()->getAmount(),
+            'meta_data' => [
+                '_rapha_book_id' => $book->getId(),
+                '_rapha_isbn' => (string)$book->getIsbn(),
+                '_rapha_author_id' => $book->getAuthorId(),
+            ],
+        ];
+    }
+
+    /**
+     * Mappe une entité CommerceProduct vers les données WooCommerce
+     */
+    public function mapCommerceProductToWooCommerceData(CommerceProduct $product): array
+    {
+        $data = [
+            'name' => $product->getTitle(),
+            'description' => $product->getDescription(),
+            'sku' => $product->getSku(),
+            'regular_price' => (string)$product->getPrice(),
+            'meta_data' => [
+                '_rapha_product_id' => $product->getId(),
+                '_rapha_book_id' => $product->getBookId(),
+            ],
+        ];
+
+        if ($product->getCategories()) {
+            $data['categories'] = $product->getCategories();
+        }
+
+        if ($product->getImages()) {
+            $data['images'] = $product->getImages();
+        }
+
+        if ($product->getAttributes()) {
+            $data['attributes'] = $product->getAttributes();
+        }
+
+        return $data;
+    }
+
+    /**
+     * Génère une description courte
+     */
+    private function getShortDescription(Book $book): string
+    {
+        $parts = [];
+        
+        if ($book->getAuthorId()) {
+            $authorName = $this->getAuthorName($book->getAuthorId());
+            if ($authorName) {
+                $parts[] = "Par {$authorName}";
+            }
+        }
+
+        if ($book->getPublicationDate()) {
+            $parts[] = "Publié le " . $book->getPublicationDate()->format('d/m/Y');
+        }
+
+        if ($book->getPageCount()) {
+            $parts[] = "{$book->getPageCount()} pages";
+        }
+
+        $langs = [
+            'fr' => 'Français',
+            'en' => 'Anglais',
+            'es' => 'Espagnol',
+            'de' => 'Allemand',
+        ];
+        if (isset($langs[$book->getLanguage()])) {
+            $parts[] = $langs[$book->getLanguage()];
+        }
+
+        return implode(' | ', $parts);
+    }
+
+    /**
+     * Récupère le nom de l'auteur
+     */
+    private function getAuthorName(int $authorId): ?string
+    {
+        global $wpdb;
+        
+        $tableName = $wpdb->prefix . 'rapha_authors';
+        $result = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT CONCAT(first_name, ' ', last_name) FROM $tableName WHERE id = %d",
+                $authorId
+            )
+        );
+
+        return $result ?: null;
+    }
+}
